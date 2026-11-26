@@ -68,7 +68,7 @@ jQuery( "form.header-login" ).on( "submit", function(e) {
               jQuery('#loginDropdown').trigger('click');
               jQuery('.loginDropdown-modal').removeClass('show');
               jQuery('#loginDropdown').hide();
-              jQuery('.welcome-user').html('Welcome '+myArray.user);
+              jQuery('.welcome-user').text('Welcome '+myArray.user);
               jQuery('#AccountDropdown').show();
 
               // jQuery.notify({
@@ -94,7 +94,7 @@ jQuery( "form.header-login" ).on( "submit", function(e) {
               jQuery('#loginDropdown').trigger('click');
               jQuery('.loginDropdown-modal').removeClass('show');
               jQuery('#loginDropdown').hide();
-              jQuery('.welcome-user').html('Welcome '+myArray.user);
+              jQuery('.welcome-user').text('Welcome '+myArray.user);
               jQuery('#AccountDropdown').show();
 
               window.location.href = BASE_URL + "affiliate-products/";
@@ -188,6 +188,30 @@ jQuery( "form.header-login" ).on( "submit", function(e) {
               if (myArray.role == 'gqp_customer') {
                   jQuery('.dealer-alert').addClass('alert-danger');
                   jQuery('.dealer-alert').html('Your account is under review, once the review is completed you will be notified through an email for login.');
+                  jQuery('.dealer-alert').show();
+              }
+          }
+
+          if(myArray.status == 'locked'){
+              var lockedMessage = 'Too many login attempts. Please try again in ' + myArray.retry_after_minutes + ' minutes.';
+              if (myArray.role == 'dealer') {
+                  jQuery('.dealer-alert').addClass('alert-danger');
+                  jQuery('.dealer-alert').html(lockedMessage);
+                  jQuery('.dealer-alert').show();
+              }
+              if (myArray.role == 'affiliate') {
+                  jQuery('.affiliate-alert').addClass('alert-danger');
+                  jQuery('.affiliate-alert').html(lockedMessage);
+                  jQuery('.affiliate-alert').show();
+              }
+              if (myArray.role == 'customer') {
+                  jQuery('.user-alert').addClass('alert-danger');
+                  jQuery('.user-alert').html(lockedMessage);
+                  jQuery('.user-alert').show();
+              }
+              if (myArray.role == 'gqp_customer') {
+                  jQuery('.dealer-alert').addClass('alert-danger');
+                  jQuery('.dealer-alert').html(lockedMessage);
                   jQuery('.dealer-alert').show();
               }
           }

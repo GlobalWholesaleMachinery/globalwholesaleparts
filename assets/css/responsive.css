@@ -1663,6 +1663,48 @@
     position: static !important;
 }
 
+/* Mobile drawer: make the top-level SHOP item a prominent brand-blue
+   button so it stands out from the plain grey links below it. */
+.mobile-header-drawer #ubermenu-main-17 > .ubermenu-nav > .ubermenu-item-1787 {
+    margin-bottom: 10px;
+    border-bottom: 0 !important;
+}
+.mobile-header-drawer #ubermenu-main-17 > .ubermenu-nav > .ubermenu-item-1787 > .ubermenu-target {
+    background: #0057B8 !important;
+    color: #fff !important;
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    letter-spacing: .5px;
+    padding: 10px 15px !important;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 87, 184, .35);
+    display: flex !important;
+    align-items: center;
+}
+.mobile-header-drawer #ubermenu-main-17 > .ubermenu-nav > .ubermenu-item-1787 > .ubermenu-target .ubermenu-target-title {
+    color: #fff !important;
+    font-size: 20px !important;
+    font-weight: 800 !important;
+}
+.mobile-header-drawer #ubermenu-main-17 > .ubermenu-nav > .ubermenu-item-1787 > .ubermenu-target > i {
+    color: #fff !important;
+    font-size: 20px !important;
+}
+.mobile-header-drawer #ubermenu-main-17 > .ubermenu-nav > .ubermenu-item-1787 > .ubermenu-target > .shop-indicators {
+    margin-left: auto;
+}
+.mobile-header-drawer #ubermenu-main-17 > .ubermenu-nav > .ubermenu-item-1787.ubermenu-active > .ubermenu-target {
+    border-radius: 8px 8px 0 0;
+}
+
+/* Shop tabs that only contain a duplicate of themselves link directly in
+   the drawer (see .shop-direct-link JS in header.php): hide the redundant
+   sub-panel and the dropdown arrow. */
+.mobile-header-drawer #ubermenu-main-17 .shop-direct-link > .ubermenu-submenu,
+.mobile-header-drawer #ubermenu-main-17 .shop-direct-link > .ubermenu-target > .shop-indicators {
+    display: none !important;
+}
+
 /* Mobile header (<=768px): search bar row + sign-in buttons row, shown
    directly in the header (below logo+hamburger) instead of inside the
    drawer. Hidden on 769px+ web view, where the desktop header/search/

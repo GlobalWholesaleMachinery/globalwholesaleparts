@@ -31,12 +31,25 @@
   font-weight: 700;
   font-size: 1.15rem;
   color: #1a1a1a;
-  margin: 22px 0 10px;
+  margin: 0 0 12px;
   display: flex;
   align-items: center;
   gap: 10px;
 }
-#gwp-get-restructure-root .get-step-title:first-child { margin-top: 0; }
+/* Each step renders into its own separate container (#gwp-get-section, #gwp-spec-section,
+   etc.), so a title is ALWAYS its own wrapper's :first-child -- a :first-child rule here
+   can't tell "the very first step" apart from "every step" and was zeroing the gap before
+   every single step, not just Step 3 (reported 2026-08-28 -- buttons sat flush against the
+   next step's heading with no breathing room). Spacing between steps is handled by the
+   section containers themselves instead. */
+#gwp-attach-section, #gwp-get-section, #gwp-spec-section, #gwp-hw-section,
+#gwp-qty-section, #gwp-review-section {
+  margin-top: 28px;
+}
+#gwp-attach-section:empty, #gwp-get-section:empty, #gwp-spec-section:empty,
+#gwp-hw-section:empty, #gwp-qty-section:empty, #gwp-review-section:empty {
+  margin-top: 0;
+}
 
 #gwp-get-restructure-root .get-callout {
   border-left: 3px solid #1668b3;
@@ -65,6 +78,62 @@
 /* Card shell reuses site classes for visual consistency (same hover/selected
    states as every other filter card on this page, defined in style.css). The
    only addition is the illustrative-photo flag pill. */
+/* Fix: <img> defaults to inline display, so the label text after it (e.g.
+   "GD Cutting Edge") was flowing inline beside the image instead of dropping
+   to its own line below it -- reported via screenshot, 2026-08-28. */
+#gwp-get-restructure-root .custom-checks-label img {
+  display: block;
+  width: 100%;
+}
+
+/* Custom checkbox/radio appearance -- the site's own .custom-checks class
+   (style.css) is intentionally a bare native checkbox with no drawn
+   checkmark; the "design" there is entirely the card's navy background-on-
+   select. Per explicit request, this feature gets a real drawn checkmark /
+   radio dot, brand blue, WITHOUT touching the sitewide .custom-checks rule
+   used elsewhere on the site (scoped to #gwp-get-restructure-root only). */
+#gwp-get-restructure-root input.custom-checks[type="checkbox"],
+#gwp-get-restructure-root input.custom-checks[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #c9d3dd;
+  border-radius: 4px;
+  background-color: #fff;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+#gwp-get-restructure-root input.custom-checks[type="radio"] {
+  border-radius: 50%;
+}
+#gwp-get-restructure-root input.custom-checks:hover {
+  border-color: #0057B8;
+}
+#gwp-get-restructure-root input.custom-checks:checked {
+  background-color: #0057B8;
+  border-color: #0057B8;
+}
+#gwp-get-restructure-root input.custom-checks[type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 8.5L6.2 11.5L13 4.5' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 12px 12px;
+}
+#gwp-get-restructure-root input.custom-checks[type="radio"]:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4' fill='white'/%3E%3C/svg%3E");
+  background-size: 10px 10px;
+}
+#gwp-get-restructure-root input.custom-checks:focus-visible {
+  outline: 2px solid #0057B8;
+  outline-offset: 2px;
+}
+/* Cards already turn navy on selection (site convention) -- against that dark
+   background the checkbox needs a light border to stay visible/legible. */
+#gwp-get-restructure-root .custom-checkboxes-main:has(> input.custom-checks:checked) input.custom-checks {
+  border-color: #fff;
+}
+
 #gwp-get-restructure-root .get-photo-flag {
   position: absolute;
   top: 6px;
@@ -98,7 +167,14 @@
   text-transform: uppercase;
   letter-spacing: .02em;
 }
-#gwp-get-restructure-root .get-input,
+/* .get-input intentionally has NO styling of its own anymore -- Step 5/7's text
+   inputs use class="form-control get-input" specifically so the real site
+   .form-control style (height, border, radius, colour) applies untouched and
+   matches the Get-a-Quote fields exactly, confirmed via computed-style diff
+   2026-08-28 (was 37.5px/8px-10px-pad/3px-radius vs the real 43px/10px-12px-
+   pad/8px-radius -- this rule used to override .form-control by specificity).
+   .get-input is kept as a class hook only, in case a future field needs a
+   scoped override without touching the sitewide .form-control rule. */
 #gwp-get-restructure-root .get-field select {
   border: 1px solid #ccc;
   border-radius: 3px;
@@ -107,15 +183,26 @@
   width: 100%;
 }
 
-/* Hardware radio row -- fixes the overlap bug the prototype inherited from
-   .custom-checks{position:absolute} (style.css), which was designed for the
+/* Hardware option cards -- 4-per-row desktop / 2-per-row tablet-and-below,
+   per the approved prototype (Agent C's spec: "col-lg-3 col-md-6" for hardware
+   cards, narrower than the 5/3/2-column attachment/GET grid). */
+#gwp-get-restructure-root .get-hw-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (max-width: 991px) { #gwp-get-restructure-root .get-hw-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 575px) { #gwp-get-restructure-root .get-hw-grid { grid-template-columns: 1fr; } }
+
+/* Fixes the label-overlap bug the prototype itself shipped with (its own
+   screenshot shows "⊙omplete Hardware Kit") -- inherited from
+   .custom-checks{position:absolute} (style.css), designed for the
    checkbox-over-image card pattern, not a left-aligned text-only radio row.
    docs/get-restructure/03-prototype-spec.md ambiguity #2. */
 #gwp-get-restructure-root .get-hw-option {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 14px;
+  min-height: 52px;
 }
 #gwp-get-restructure-root .get-hw-option input[type="radio"] {
   position: static !important; /* override the inherited absolute positioning */
@@ -124,9 +211,11 @@
   margin: 0;
   flex: 0 0 auto;
 }
-#gwp-get-restructure-root .get-hw-option label {
+#gwp-get-restructure-root .get-hw-option .custom-checks-label {
   margin: 0;
   cursor: pointer;
+  padding: 0;
+  text-align: left;
 }
 
 #gwp-get-restructure-root .get-verify {
@@ -154,6 +243,110 @@
   background: #f4f7fa;
   font-weight: 700;
   width: 150px;
+}
+
+/* Step 6 segregated hardware groups (2026-09-17, Ripper Shank/Shield/Tooth
+   Hardware Segregation SOW) -- replaces the old .get-hw-grid/.get-hw-option
+   4-radio row (rules above kept as dead weight is harmless but unused by this
+   markup). Stacked, full-width panels matching the client-approved mockup
+   (UMAIR_TESTING/MOCKUPS/2026-09-16-ripper-shank-shield-tooth-proposal.html)
+   rather than a multi-column grid -- each panel carries a photo/placeholder +
+   chip list + qty + its own Add button, too much content for a narrow tile. */
+#gwp-get-restructure-root .get-hw-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+#gwp-get-restructure-root .get-hw-panel {
+  border: 1px solid #dfe4ea;
+  background: #fff;
+  border-radius: 6px;
+  padding: 16px;
+}
+#gwp-get-restructure-root .get-hw-panel-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #1a1a1a;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#gwp-get-restructure-root .get-badge-green { background: #1e7e34; }
+#gwp-get-restructure-root .get-hw-panel-body {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+#gwp-get-restructure-root .get-hw-photo-slot {
+  width: 120px;
+  min-width: 120px;
+  height: 100px;
+  border: 2px dashed #c98a12;
+  background: #fffdf7;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  font-size: 10px;
+  color: #8a6a12;
+  line-height: 1.4;
+}
+#gwp-get-restructure-root .get-hw-photo {
+  width: 120px;
+  min-width: 120px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+#gwp-get-restructure-root .get-hw-panel-main { flex: 1; min-width: 220px; }
+#gwp-get-restructure-root .get-hw-chips { margin-bottom: 10px; }
+#gwp-get-restructure-root .get-hw-chips span {
+  display: inline-block;
+  background: #f4f7fa;
+  border: 1px solid #d8e0ea;
+  border-radius: 12px;
+  padding: 4px 10px;
+  font-size: 11px;
+  margin: 2px 4px 2px 0;
+  color: #33465a;
+}
+#gwp-get-restructure-root .get-hw-chip-empty {
+  color: #8a97a5;
+  font-style: italic;
+  border-style: dashed !important;
+}
+#gwp-get-restructure-root .get-hw-qty-row {
+  font-size: 12px;
+  color: #33465a;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#gwp-get-restructure-root .get-hw-qty-btn {
+  width: 24px;
+  height: 24px;
+  border: 1px solid #cfd6dc;
+  background: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 700;
+}
+#gwp-get-restructure-root .get-hw-qty-input {
+  width: 40px;
+  text-align: center;
+  border: 1px solid #cfd6dc;
+  border-radius: 4px;
+  padding: 3px;
+}
+#gwp-get-restructure-root .get-hw-add-btn.get-hw-added {
+  background: #5a6472;
+  border-color: #5a6472;
 }
 
 #gwp-get-restructure-root .get-dev-notice,
